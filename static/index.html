@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SheetBench - 本地多报表查询与对比工作台</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部单行工作栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btnToggleSidebar" class="icon-btn" title="折叠或展开左侧导航" aria-label="切换导航栏">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="brand">
+          <span class="brand-title">SheetBench</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <!-- 左右/上下极简图标切换 -->
+        <div class="segmented icon-segmented" role="group" aria-label="排列方向">
+          <button class="seg-icon-btn active" data-dir="row" title="左右并排对比" aria-label="左右并排对比">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2" y="2.5" width="5" height="11" rx="1.2" stroke="currentColor" stroke-width="1.4"/>
+              <rect x="9" y="2.5" width="5" height="11" rx="1.2" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </button>
+          <button class="seg-icon-btn" data-dir="col" title="上下堆叠对比" aria-label="上下堆叠对比">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2" width="11" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/>
+              <rect x="2.5" y="9" width="11" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar-switches">
+          <label class="switch-inline" title="同时查看多期同一类多页报表时，在一张表切换页签，其他表自动同步切到同名页签">
+            <input type="checkbox" id="chkSyncSheet" checked />
+            <span>联动切页</span>
+          </label>
+          <label class="switch-inline" title="多个分屏同步纵向与横向滚动，方便逐行对照">
+            <input type="checkbox" id="chkSyncScroll" />
+            <span>同步滚动</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-box">
+          <input id="globalSearchInput" type="text" placeholder="搜索已开报表" aria-label="搜索已开报表关键词" />
+          <button id="btnGlobalSearch" class="search-submit" title="搜索已开报表" aria-label="搜索">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7.2" cy="7.2" r="4.7" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.8 10.8L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <button id="btnRefresh" class="icon-btn" title="刷新目录索引" aria-label="刷新目录索引">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.2 8a5.2 5.2 0 1 1-1.3-3.45" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M13.2 2.8v2.7h-2.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button id="btnSettings" class="icon-btn" title="目录与规则设置" aria-label="设置">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主体区：左侧整体可滚动导航 + 右侧自适应分屏 -->
+    <div class="main-body">
+      <aside id="sidebar" class="sidebar">
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-mode="by-category" role="tab" aria-selected="true">按表查</button>
+          <button class="mode-tab" data-mode="by-month" role="tab" aria-selected="false">按月查</button>
+        </div>
+
+        <!-- 模式一：按表查 -->
+        <div id="panelByCategory" class="nav-panel">
+          <div class="nav-scroll-body">
+            <section class="nav-section">
+              <h2 class="section-heading">报表分类</h2>
+              <div id="categoryList" class="category-list"></div>
+            </section>
+
+            <section class="nav-section">
+              <div class="section-header-row">
+                <h2 class="section-heading">快捷勾选</h2>
+                <button id="btnClearSelection" class="icon-btn-sm" title="清空已勾选期次" aria-label="清空勾选">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3 4.5h10M6 4.5V3.2c0-.4.3-.7.7-.7h2.6c.4 0 .7.3.7.7v1.3M4.5 4.5l.6 8.2c0 .4.4.8.8.8h4.2c.4 0 .8-.4.8-.8l.6-8.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="quick-combo-area">
+                <div id="quickMonthBar" class="quick-month-bar"></div>
+                <div class="quick-count-row">
+                  <span class="quick-count-label">取最近</span>
+                  <div id="quickCountBar" class="segmented compact" role="group" aria-label="快捷期数">
+                    <button class="qcount-btn" data-limit="2">近2期</button>
+                    <button class="qcount-btn active" data-limit="3">近3期</button>
+                    <button class="qcount-btn" data-limit="4">近4期</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="nav-section">
+              <div class="section-header-row">
+                <h2 class="section-heading">全部期次</h2>
+                <span id="entryCountMeta" class="section-meta"></span>
+              </div>
+              <div id="categoryEntries" class="entry-list"></div>
+            </section>
+          </div>
+
+          <div class="nav-footer">
+            <div id="selectedSummaryStrip" class="selected-chips-strip hidden"></div>
+            <button id="btnOpenSelected" class="btn-primary full-width" disabled>
+              全部打开 (0)
+            </button>
+          </div>
+        </div>
+
+        <!-- 模式二：按月查 -->
+        <div id="panelByMonth" class="nav-panel hidden">
+          <div class="nav-scroll-body">
+            <section class="nav-section">
+              <h2 class="section-heading">当月可用报表</h2>
+              <div id="monthEntries" class="entry-list"></div>
+            </section>
+
+            <section class="nav-section">
+              <h2 class="section-heading">选择月份</h2>
+              <div id="monthList" class="month-list"></div>
+            </section>
+          </div>
+
+          <div class="nav-footer">
+            <button id="btnOpenAllInMonth" class="btn-primary full-width">
+              一键打开当月全部报表
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧自适应可调大小分屏工作区 -->
+      <main class="workspace-wrap">
+        <div id="searchResultBar" class="search-result-bar hidden">
+          <div class="search-result-header">
+            <span id="searchResultSummary">搜索结果</span>
+            <button id="btnCloseSearch" class="icon-btn-sm" title="关闭搜索结果" aria-label="关闭搜索结果">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div id="searchResultList" class="search-result-list"></div>
+        </div>
+
+        <div id="panesContainer" class="panes-flex dir-row">
+          <div class="empty-state">
+            <svg class="empty-mark" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+              <rect x="4" y="8" width="16" height="28" rx="3" stroke="currentColor" stroke-width="1.75"/>
+              <rect x="24" y="8" width="16" height="28" rx="3" stroke="currentColor" stroke-width="1.75" opacity="0.55"/>
+              <path d="M8 15h8M8 21h8M8 27h5M28 15h8M28 21h8M28 27h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h2>从左侧选择报表开始多期或跨表对照</h2>
+            <p>单表自动铺满全屏，多表可自由拖动分隔条调整大小；单击选格 Ctrl+C 复制，拖选区域看求和与均值，双击数字加入即点即算。</p>
+            <div class="quick-demo-actions" id="quickDemoActions"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- 底部可折叠「即点即算」与选区统计栏 -->
+    <section id="calcDock" class="calc-dock">
+      <div class="calc-bar-header">
+        <div class="calc-header-left">
+          <button id="btnToggleCalc" class="icon-btn-sm" title="折叠或展开计算栏" aria-label="折叠或展开计算栏">▾</button>
+          <span class="calc-title">即点即算</span>
+          <span class="calc-hint-inline">双击或 Alt+点数字计算 · 拖选或 Shift+点列头看求和/均值 · Ctrl+C 复制</span>
+        </div>
+        <div class="calc-header-right">
+          <div id="selectionStatsBar" class="selection-stats-bar hidden">
+            <span id="selectionStatsText" class="selection-stats-text"></span>
+            <button id="btnAddSelSum" class="link-btn" title="将当前选区求和值作为 1 项加入即点即算">求和入计算</button>
+            <button id="btnAddSelAvg" class="link-btn" title="将当前选区平均值作为 1 项加入即点即算">均值入计算</button>
+          </div>
+          <button id="btnCollapseSum" class="text-action-btn hidden" title="将当前已选数字合并为单张合计卡片，方便再与他期算同比">合并为合计项</button>
+          <button id="btnSwapItems" class="text-action-btn" title="对调第 1 项与第 2 项">对调1/2项</button>
+          <button id="btnClearCalc" class="icon-btn-sm" title="清空计算栏" aria-label="清空计算栏">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 4.5h10M6 4.5V3.2c0-.4.3-.7.7-.7h2.6c.4 0 .7.3.7.7v1.3M4.5 4.5l.6 8.2c0 .4.4.8.8.8h4.2c.4 0 .8-.4.8-.8l.6-8.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button id="btnToggleMemo" class="text-action-btn">备忘录 (<span id="memoCount">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="calcBody" class="calc-body">
+        <div class="calc-items-col">
+          <div id="calcItemsList" class="calc-items-list">
+            <div class="calc-empty-hint">
+              双击（或 Alt+单击）表格数字加入计算，再次双击取消；下方卡片支持鼠标拖拽调整先后顺序。
+            </div>
+          </div>
+        </div>
+        <div class="calc-results-col">
+          <div id="calcResultsArea" class="calc-results-area">
+            <div class="calc-empty-hint">选 2 个数字同步计算合计、增减额、同比增速、占比与百分点 (BP)；可点击「合并为合计项」继续与他期算同比。</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="memoDrawer" class="memo-drawer hidden">
+        <div class="memo-header">
+          <strong>计算备忘录</strong>
+          <div class="memo-actions">
+            <button id="btnCopyAllMemo" class="text-action-btn">复制全部</button>
+            <button id="btnClearMemo" class="icon-btn-sm" title="清空备忘录" aria-label="清空备忘录">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 4.5h10M6 4.5V3.2c0-.4.3-.7.7-.7h2.6c.4 0 .7.3.7.7v1.3M4.5 4.5l.6 8.2c0 .4.4.8.8.8h4.2c.4 0 .8-.4.8-.8l.6-8.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button id="btnCloseMemo" class="link-btn">收起</button>
+          </div>
+        </div>
+        <div id="memoList" class="memo-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 双模式设置弹窗（可视化配置 + 高级 JSON） -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="settingsTitle">配置中心（config.json）</h3>
+        <button id="btnCloseSettings" class="icon-btn-sm" aria-label="关闭设置">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" data-settings-tab="visual" role="tab" aria-selected="true">可视化配置</button>
+        <button class="modal-tab" data-settings-tab="json" role="tab" aria-selected="false">高级 JSON（含正则与单文件特例）</button>
+      </div>
+
+      <div class="modal-body modal-scroll">
+        <div id="settingsErrorBanner" class="settings-error hidden"></div>
+
+        <!-- Tab 1: 可视化配置 -->
+        <div id="settingsTabVisual" class="settings-tab-pane">
+          <div class="form-group">
+            <label for="inputDataRoot">报表根目录路径（支持绝对路径或相对路径）</label>
+            <input id="inputDataRoot" type="text" placeholder="例如 ./demo_data 或 /path/to/reports" />
+            <div id="resolvedRootPreview" class="form-hint"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputAllowedFolders">白名单文件夹（每行一个；留空则自动扫描根目录下全部子文件夹）</label>
+            <textarea id="inputAllowedFolders" rows="3" placeholder="留空表示自动扫描全部子目录&#10;例如：&#10;销售月报&#10;经营对标"></textarea>
+            <div id="detectedSubfolders" class="detected-folders"></div>
+          </div>
+
+          <div class="form-row-grid">
+            <div class="form-group">
+              <label for="inputMaxRows">单表最大解析行数</label>
+              <input id="inputMaxRows" type="number" min="10" max="10000" value="100" />
+            </div>
+            <div class="form-group">
+              <label for="inputMaxCols">单表最大解析列数</label>
+              <input id="inputMaxCols" type="number" min="5" max="500" value="50" />
+            </div>
+            <div class="form-group form-checks-col">
+              <label>隐藏行列过滤</label>
+              <div class="inline-checks">
+                <label class="switch-inline"><input type="checkbox" id="chkSkipHiddenRows" checked /><span>跳过隐藏行</span></label>
+                <label class="switch-inline"><input type="checkbox" id="chkSkipHiddenCols" checked /><span>跳过隐藏列</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="section-header-row">
+              <label>各文件夹读取策略（folder_rules）</label>
+              <button id="btnSyncRulesFromFolders" class="link-btn" type="button">刷新目录列表</button>
+            </div>
+            <div id="folderRulesEditor" class="rules-editor-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 高级 JSON -->
+        <div id="settingsTabJson" class="settings-tab-pane hidden">
+          <div class="json-toolbar">
+            <span class="form-hint">可直接编辑完整 config.json，支持自定义 date_patterns、file_rules 单文件特例、total_row_keywords 等。</span>
+            <div class="json-toolbar-btns">
+              <button id="btnFormatJson" class="text-action-btn" type="button">格式化</button>
+              <button id="btnLoadExampleJson" class="text-action-btn" type="button">载入示例模板</button>
+            </div>
+          </div>
+          <textarea id="inputRawJson" class="raw-json-editor" rows="16" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnCancelSettings" class="text-action-btn">取消</button>
+        <button id="btnSaveSettings" class="btn-primary">保存并重新索引</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

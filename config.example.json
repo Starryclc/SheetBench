@@ -1,0 +1,60 @@
+{
+  "data_root": "./demo_data",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "allowed_folders": [],
+  "parser": {
+    "max_rows": 100,
+    "max_cols": 50,
+    "skip_hidden_rows": true,
+    "skip_hidden_cols": true,
+    "total_row_keywords": [
+      "合计",
+      "总计",
+      "小计",
+      "汇总",
+      "Total",
+      "TOTAL"
+    ]
+  },
+  "date_patterns": [
+    "[（(]\\s*(?P<year>(?:19|20)\\d{2})\\s*年\\s*(?P<month>\\d{1,2})\\s*月末?\\s*[）)]",
+    "[-_](?P<year>(?:19|20)\\d{2})(?P<month>0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])(?:\\D|$)",
+    "(?P<year>(?:19|20)\\d{2})\\s*年\\s*(?P<month>\\d{1,2})\\s*月",
+    "(?P<year>(?:19|20)\\d{2})[-._](?P<month>0[1-9]|1[0-2])(?:\\D|$)",
+    "(?<!\\d)(?P<year>(?:19|20)\\d{2})(?P<month>0[1-9]|1[0-2])(?!\\d)"
+  ],
+  "folder_rules": {
+    "销售月报": {
+      "strategy": "all_sheets",
+      "recursive": false,
+      "file_glob": "*.xlsx",
+      "preferred_sheets": [
+        "经营总览",
+        "区域销售额",
+        "订单与客户",
+        "毛利率与单价"
+      ],
+      "exclude_sheets": [
+        "内部底稿",
+        "辅助"
+      ]
+    },
+    "经营对标": {
+      "strategy": "latest_file_multi_period",
+      "recursive": false,
+      "group_by": "year",
+      "period_sheet_pattern": "^\\s*(?P<year>(?:19|20)\\d{2})(?P<month>0[1-9]|1[0-2])\\s*$"
+    },
+    "产品明细": {
+      "strategy": "first_sheet_only",
+      "recursive": false
+    }
+  },
+  "file_rules": [
+    {
+      "pattern": "*年度快报*.xlsx",
+      "strategy": "first_sheet_only"
+    }
+  ]
+}
